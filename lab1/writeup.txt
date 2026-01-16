@@ -1,0 +1,20 @@
+1. What are the advantages and disadvantages of AES and RC4?
+- AES
+    - Advantages: strong security, fast
+    - Disadvantages: ECB leaks patterns
+- RC4 
+    - Advantages: simple, fast
+    - Disadvantages: broken, vulnerable to statistical attacks
+
+2. Which one should you for file encryption? Why?
+- AES with CBC or CTR mode, because it provides confidentiality without pattern leakage like in ECB and is resistant 
+to known cryptographic attacks.
+
+3. Discuss your experience during the crack implementations.
+- Overall I would say that this whole lab felt a little frustrating, especially because with ECB I felt so close and just
+was not able to get it. RC4's smaller key size made the brute force possible but annoying.
+
+4. Discuss the features of different mode of operations and their applications.
+- ECB should be used for education as it is a great introduction to cryptography.
+- CBC is good for file encryption.
+- CTR/OFB is good for streaming data.
