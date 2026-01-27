@@ -1,0 +1,37 @@
+1. In Task 1, we looked at various packets relating to WEP. Briefly
+explain what the destination address “ff:ff:ff:ff:ff:ff” is and what significance
+this has on a wireless network (Packet 1 should have this destination address).
+- The destination address being the broadcast address is significant because at the beginning of the exchange, the device
+does not know the destination mac address yet so it sends a message to everyone and hopes that the correct receiver will 
+pick it up and respond. 
+
+2. According to the capture file in Task 1, briefly explain what
+packets are relevant for the WEP authentication and what they accomplish as
+part of WEP wireless networks. (Hint: Work backwards. Google the
+authentication process and map it to your findings)
+- The packets relevant to WEP authentication are the 802.11 Authentication management frames. Together, they match the WEP 
+shared-key authentication handshake: first, the client sends an authentication request indicating it wants to use the shared-key 
+method. Then the access point replies with a challenge text sent in the clear. Next, the client sends another authentication frame 
+with the Protected bit set, meaning it is WEP-encrypted, and this frame contains the challenge encrypted using the shared WEP key.
+Finally, the access point responds with an authentication success/failure message, which confirms the client decrypted/encrypted 
+the challenge correctly and therefore possesses the correct WEP key, allowing it to proceed to association and normal network access. 
+
+3. Based on your findings, explain the largest security weakness for
+WEP authentication.
+- The biggest weakness of WEP shared-key authentication is that the handshake itself leaks a known-plaintext pair. The AP sends a 
+challenge in cleartext, and the client then sends back that same challenge WEP-encrypted. With a stream cipher like RC4, if an 
+attacker captures both the plaintext challenge and its ciphertext, they can compute the keystream used for that packet (because WEP
+encryption is essentially XOR with a keystream), which makes it easier to decrypt/inject traffic than “open system” WEP and helps 
+attacks against the shared WEP key.
+
+4. Briefly describe the network protocols you found in Task 2 and
+way their purpose serves.
+- The things I saw the most were TCP, ARP broadcasts, ICMP, UDP, MDNS, and TCP, with a couple other random ones spreadout.  
+
+5. Describe what a managed versus monitor mode is on a wireless
+interface. How would this have changed our packet capture in Task 2?
+- Managed mode is normal Wi-Fi client mode, meaning you associate to an AP and typically capture only your device’s “regular” 
+network traffic (IP/TCP/UDP), not raw 802.11 frames. Monitor mode passively listens on a channel and captures raw 802.11 frames 
+(beacons, auth/assoc, control frames) from any nearby devices. In Task 2, if we used monitor mode, the capture would include lots 
+of extra 802.11 management/control traffic and frames from other stations/APs. In managed mode, it mostly shows just local 
+higher-layer traffic.
