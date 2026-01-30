@@ -1,0 +1,94 @@
+Task 1:
+Network Information:
+- SSID: CPE425_Lab
+- AP MAC: 7c:8b:ca:64:c5:8a
+- Connected Cliend MAC: 7a:93:41:1b:9c:d9
+
+Packet Capture Analysis:
+- In sniffing mode, raw 802.11 frames are being captured from all networks within range of my laptop. From these frames, 
+SSIDs, MAC addresses, Security, Protocol, Channel, Band, and Width can all be found. 
+
+Attack Vectors:
+- WEP is suseptible to brute force attacks, so by capturing enough traffic, the password can be cracked. 
+- For this, I used Apple's "Wireless Diagnostics" app to scan networks and eavesdrop on all network communications, specifying 
+the channel and frequency being used by the target network. Then, I used Wireshark to parse the packets and extract data like SSIDs
+and MAC addresses. Finally, I used aircrack-ng to brute force the .pcap file.
+
+-----------------------------------------------------------------------------------------------------------------------------------
+
+Task 2:
+Issues:
+- I initially was not able to manually put my network card in monitor mode through terminal with aircrack. 
+- The network adapters in lab were not very compatible with Apple OS. 
+- I tried using a Kali Linux VM through UTM, but it was not able to communicate with my laptop's built in network card very well
+because it was a virtual machine. It could not communicate at all with the network adapter.
+- The airemon injection and attack modes did not work on Apple OS. 
+
+Solutions
+- I figured out that Apple has the built in monitor mode accessible through their "Wireless Diagnostics" app.
+- If a big enough .pcap file is given to aircrack, it can be used to brute force the password to the network.
+
+Steps:
+- There was a lot of extra stuff and experimentation I did to get the password that I didn't have to do, so I am writing these 
+steps in the way I would do this lab now.
+1. Open Wireless Diagnostics > Window > Scan.
+2. Find SSID of target network (CPE425_Lab) and note security (WEP), channel (9), band (2.4GHz), and width (20MHz).
+3. Still in the Wireless Diagnostics app, go to Window > Sniffer.
+4. Set the channel to what the target network is using (9) and make sure the width is correct (20MHz).
+5. Press start and wait ~15 minutes to capture traffic. 
+6. Press stop. The .pcap file defaults to /private/var/tmp/ so go to Finder > Go > Go to Folder and type "/var/tmp" and press enter.
+7. Sort the folder by date and the .pcap should be at the top. Rename to "out.pcap"
+8. Open the file in Wireshark. Find a packet where the target SSID is visible in the info section. The destination should be Broacast.
+9. Open the packet and copy the source MAC address (7c:8b:ca:64:c5:8a).
+10. Go to Terminal and input the following command: "aircrack-ng -b 7c:8b:ca:64:c5:8a /private/var/tmp/out.pcap"
+    10a. "-b 7c:8b:ca:64:c5:8a" is the target MAC address (found via steps 8 and 9)
+    10b. "/private/var/tmp/out.pcap" is the path of the .pcap file
+11. Press enter and this message should appear:
+
+    Reading packets, please wGot 155379 out of 155000 IVsStarting PTW attack with 155379 ivs.private/var/tmp/out.pcap
+                        KEY FOUND! [ 31:32:33:34:35 ] (ASCII: 12345 )
+        Decrypted correctly: 100%
+    1 potential targets
+
+12. The WEP network password is "12345"
+
+-----------------------------------------------------------------------------------------------------------------------------------
+
+Questions:
+Describe the vulnerable aspects of a WEP network and the scenarios in
+which can be exploited.
+- WEP is vulnerable because it: 
+    - uses a tiny IV, and then reuses it. 
+    - uses a RC4 key and certain patterns can leak.
+    - uses a CRC-32 ICV for integrity, but it is linear and not keyed.
+    - does not guard against replay attacks.
+    - sends the challenge in plaintext and the client returns it encrypted meaning the keystream can be cracked.
+    - uses the same key for authentication and encryption.
+- WEP can be exploited through:
+    - passive eavesdropping + key cracking (what I did)
+    - active traffic generation to speed cracking (could not get this to work on my computer)
+    - packet injection and forgery (could not get this to work on my computer)
+    - rogue access and impersonation
+    - data manipulation
+
+How long did your attack take and what were the contributing factors 
+towards the time it takes to perform the exploit?
+- The attack itself was very fast. So fast that I actually thought it immedietly errored out, but it actually was just done. The 
+longest part was waiting to get a .pcap file big enough for aircrack to work.
+- I spent so much more time just trying to get my laptop to go into monitor mode and aircrack to work on Apple OS. That was by 
+far the hardest part of this whole lab.
+
+What are some of the ethical concerns regarding attacking WiFi 
+networks? Provide a detailed description of at least 3.
+- Lack of consent
+    - Attacking a WiFi network typically affects people who did not consent to having their data be potentially breached. 
+- Privacy invasion
+    - Attacking a WiFi network usually involves monitoring and capturing traffic. This can expose sensitive information like 
+    account logins, messages, health/financial info, location patterns, etc. Even encrypted traffic can leak metadata like which 
+    services someone uses and when. This circles back to the concent issue as there is a high chance they would not be ok with this. 
+- Service disruption
+    - A lot of WiFi attacks are disruptive and involve some form of DDoS or jamming to try to force reconnection to speed up packet
+    capture. This can impact the availability of their connection which many people rely on. Disruption in the wrong environment
+    can cause missed deadlines, dropped calls, failed uploads, and broken remote exams/interviews. It can also interfere with 
+    emergency calls, medical devices, security systems, or “smart home” monitoring.
+
